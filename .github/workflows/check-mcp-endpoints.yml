@@ -1,0 +1,23 @@
+name: Check LoopAds MCP endpoints
+
+on:
+  push:
+    branches: [main, feat_test]
+  pull_request:
+    branches: [main, feat_test]
+
+permissions:
+  contents: read
+
+jobs:
+  check-mcp-endpoints:
+    name: Validate LoopAds MCP domains
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check branch configuration
+        env:
+          LOOPADS_TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
+        run: python3 scripts/check_endpoints.py "$LOOPADS_TARGET_BRANCH"

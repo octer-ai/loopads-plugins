@@ -22,10 +22,14 @@ codex plugin add loopads@loopads-plugins
 
 ## WorkBuddy 安装
 
-在连接器中安装 **LoopAds**，按提示填写在 LoopAds 创建的个人 API Key。连接器包通过开放平台提交审核，客户端验证需有可安装的版本。可以为两个客户端分别创建 Key，并在 LoopAds 单独撤销。 [WorkBuddy 连接器规范](https://open.workbuddy.cn/docs/connector)
+WorkBuddy 连接器沿用同一张分支地址表。在连接器中安装 **LoopAds**，按提示填写对应环境的个人 API Key。连接器包通过开放平台提交审核，客户端验证需有可安装的版本。可以为两个客户端分别创建 Key，并在 LoopAds 单独撤销。 [WorkBuddy 连接器规范](https://open.workbuddy.cn/docs/connector)
+
+## 域名校验
+
+GitHub Actions 在 `main` 和 `feat_test` 的 push 与 PR 上运行 `Validate LoopAds MCP domains`。PR 按目标分支校验合并结果。两端的连接配置都必须匹配上表的完整 MCP 地址。可在本地运行 `python3 scripts/check_endpoints.py main` 或 `python3 scripts/check_endpoints.py feat_test` 检查当前检出的文件。
 
 ## 打包与测试
 
 使用 Python 3 运行 `python3 scripts/package.py --environment test`。生成的 Codex ZIP 包含 marketplace 根目录，WorkBuddy ZIP 以连接器文件为根。使用 `--environment production` 生成生产配置。两端的 Skills 以 `plugins/loopads/skills/` 为源。
 
-当前联调首先验证在两个真实安装包中配置各自测试 Key、列出有权访问的店铺、撤销其中一把 Key 后另一端仍可读取。安装渠道和业务能力以 LoopAds 环境的实际发布与验收记录为准。
+联调时，在从 GitHub 安装的 Codex 插件和 WorkBuddy 连接器中分别配置测试 Key。确认两端能列出有权访问的店铺，再撤销其中一把 Key，复查另一端仍可读取。
