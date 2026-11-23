@@ -1,0 +1,9 @@
+{
+  "title": "连接 LoopAds",
+  "title_en": "Connect LoopAds",
+  "description": "输入在 LoopAds 设置中创建的个人 API Key。凭证由 WorkBuddy 保存。",
+  "description_en": "Enter an API key from your LoopAds settings. WorkBuddy stores this credential.",
+  "fields": [
+    {"key": "LOOPADS_API_KEY", "label": "LoopAds API Key", "type": "password", "required": true}
+  ]
+}

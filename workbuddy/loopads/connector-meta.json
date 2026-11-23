@@ -1,0 +1,13 @@
+{
+  "name": "LoopAds",
+  "source": "loopads",
+  "type": "mcp",
+  "version": "0.1.0",
+  "description": "查询已授权的 Amazon 广告和经营数据、研究关键词并管理 Sponsored Products 投放。",
+  "description_zh": "查询已授权的 Amazon 广告和经营数据、研究关键词并管理 Sponsored Products 投放。",
+  "description_en": "Read authorized Amazon Ads and selling data, research keywords, and manage Sponsored Products.",
+  "examples_zh": ["列出我有权限访问的 Amazon 店铺"],
+  "examples_en": ["List the Amazon stores I can access."],
+  "auth_mode": "token",
+  "minWorkbuddyVersion": "4.24.0"
+}

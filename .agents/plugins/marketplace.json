@@ -1,0 +1,14 @@
+{
+  "name": "loopads-plugins",
+  "interface": {
+    "displayName": "LoopAds"
+  },
+  "plugins": [
+    {
+      "name": "loopads",
+      "source": {"source": "local", "path": "./plugins/loopads"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_USE"},
+      "category": "Productivity"
+    }
+  ]
+}
