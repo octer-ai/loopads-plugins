@@ -28,6 +28,18 @@ WorkBuddy 连接器沿用同一张分支地址表。在连接器中安装 **Loop
 
 GitHub Actions 在 `main` 和 `feat_test` 的 push 与 PR 上运行 `Validate LoopAds MCP domains`。PR 按目标分支校验合并结果。两端的连接配置都必须匹配上表的完整 MCP 地址。可在本地运行 `python3 scripts/check_endpoints.py main` 或 `python3 scripts/check_endpoints.py feat_test` 检查当前检出的文件。
 
+## 从测试发布到生产
+
+从最新 `main` 创建发布分支，并在该分支合入测试代码。
+
+```bash
+git fetch origin
+git switch -c release/loopads-plugins origin/main
+git merge --no-ff --no-commit origin/feat_test
+```
+
+将 Codex 和 WorkBuddy MCP 配置里的 `url` 设为 `https://loopads.octer.cn/mcp`。保留合入的其他配置和代码，运行 `python3 scripts/check_endpoints.py main`。提交后推送发布分支，向 `main` 开 PR。CI 通过后使用 **Create a merge commit** 合并，保留 `feat_test` 的合入历史。
+
 ## 打包与测试
 
 使用 Python 3 运行 `python3 scripts/package.py --environment test`。生成的 Codex ZIP 包含 marketplace 根目录，WorkBuddy ZIP 以连接器文件为根。使用 `--environment production` 生成生产配置。两端的 Skills 以 `plugins/loopads/skills/` 为源。
