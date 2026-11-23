@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "loopads": {
-      "url": "https://loopads.octer.cn/mcp",
+      "url": "https://test-loopads.octer.ai/mcp",
       "bearer_token_env_var": "LOOPADS_API_KEY"
     }
   }
