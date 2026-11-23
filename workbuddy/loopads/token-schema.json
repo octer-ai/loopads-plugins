@@ -1,8 +1,10 @@
 {
   "title": "连接 LoopAds",
   "title_en": "Connect LoopAds",
-  "description": "输入在 LoopAds 设置中创建的个人 API Key。凭证由 WorkBuddy 保存。",
-  "description_en": "Enter an API key from your LoopAds settings. WorkBuddy stores this credential.",
+  "description": "在 LoopAds 创建个人 API Key，回到这里粘贴并连接。WorkBuddy 会保存凭证。",
+  "description_en": "Create a personal API key in LoopAds, then paste it here to connect. WorkBuddy saves the credential.",
+  "docUrl": "https://loopads.octer.cn/settings/api-keys",
+  "docLabel": "去 LoopAds 创建 API Key",
   "fields": [
     {"key": "LOOPADS_API_KEY", "label": "LoopAds API Key", "type": "password", "required": true}
   ]
