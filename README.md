@@ -6,18 +6,13 @@
 
 ## 支持哪些平台
 
-| 平台 | 安装方式 | 当前可用性 |
-| --- | --- | --- |
-| Codex CLI | 从 GitHub 安装 LoopAds 插件，自带 MCP 配置和 Skills | 测试版可用，支持本机终端和 EC2 等远程终端 |
-| WorkBuddy 连接器 | 从 WorkBuddy 连接器列表或试装入口安装 LoopAds，自带 MCP 配置和 Skills | 安装入口取决于当前账号能访问的发布或试装版本 |
-| WorkBuddy 自定义 MCP | 在桌面端添加 LoopAds MCP 地址 | 已在 macOS 验证添加和授权。此方式加载工具，Skills 随连接器包安装 |
+| 平台 | 安装方式 |
+| --- | --- |
+| Codex CLI | 从 GitHub 安装 LoopAds 插件，包含 MCP 配置和 Skills |
+| WorkBuddy 连接器 | 从 WorkBuddy 连接器列表或试装入口安装 LoopAds，包含 MCP 配置和 Skills |
+| WorkBuddy 自定义 MCP | 在桌面端添加 LoopAds MCP 地址，加载 MCP 工具 |
 
-| 环境 | GitHub 分支 | LoopAds MCP | 状态 |
-| --- | --- | --- | --- |
-| 测试 | `feat_test` | `https://test-loopads.octer.ai/mcp` | OAuth 可用，以下步骤使用测试站 |
-| 生产 | `main` | `https://loopads.octer.cn/mcp` | OAuth 待上线 |
-
-开始前，确认你能登录对应环境的 LoopAds，并有至少一家可访问的 Amazon 店铺。首次连接时在浏览器完成 OAuth 授权。
+以下步骤以测试环境为例。开始前，确认你能登录对应环境的 LoopAds，并有至少一家可访问的 Amazon 店铺。首次连接时在浏览器完成 OAuth 授权。
 
 ## Codex CLI
 
@@ -70,7 +65,7 @@ codex plugin remove loopads@loopads-plugins
 codex plugin marketplace remove loopads-plugins
 ```
 
-同一个 Codex 配置只安装一个 LoopAds 环境。生产 OAuth 上线后，如需从测试切换到生产，先按上面的步骤卸载，再用安装命令把 `--ref feat_test` 改为 `--ref main`，并在生产站授权。
+同一个 Codex 配置只安装一个 LoopAds 环境。从测试切换到生产时，先按上面的步骤卸载，再用安装命令把 `--ref feat_test` 改为 `--ref main`，并在生产站授权。
 
 ## WorkBuddy
 
@@ -165,6 +160,6 @@ git merge --no-ff --no-commit origin/feat_test
 
 1. 将 [Codex MCP 配置](plugins/loopads/.mcp.json)、[WorkBuddy MCP 配置](workbuddy/loopads/mcp.json) 和 [WorkBuddy OAuth 配置](workbuddy/loopads/connector-meta.json) 的三个地址都设为 `https://loopads.octer.cn/mcp`。
 2. 执行 `python3 scripts/check_endpoints.py main`，提交并向 `main` 开 PR。等待分支地址校验通过后，以 **Create a merge commit** 合并。
-3. 验证生产 OAuth 和客户端授权后，更新上方的可用状态及生产安装入口。WorkBuddy 生产包按开放平台流程发布。
+3. 验证生产 OAuth 和客户端授权。WorkBuddy 生产包按开放平台流程发布。
 
 </details>
