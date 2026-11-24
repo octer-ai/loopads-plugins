@@ -18,7 +18,7 @@
     "auth_type": "mcp_oauth",
     "data": {
       "mcp_oauth": {
-        "server_url": "https://test-loopads.octer.ai/mcp",
+        "server_url": "https://loopads.octer.cn/mcp",
         "scopes": "loopads:mcp"
       }
     }

@@ -2,7 +2,7 @@
   "mcpServers": {
     "loopads": {
       "type": "streamableHttp",
-      "url": "https://test-loopads.octer.ai/mcp",
+      "url": "https://loopads.octer.cn/mcp",
       "timeout": 30000
     }
   }

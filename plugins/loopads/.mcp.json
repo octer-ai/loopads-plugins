@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "loopads": {
-      "url": "https://test-loopads.octer.ai/mcp"
+      "url": "https://loopads.octer.cn/mcp"
     }
   }
 }

@@ -177,12 +177,11 @@ ZIP 默认输出到 `dist/`。Codex 用户从 GitHub 安装。WorkBuddy ZIP 通�
 
 ### 从测试发布到生产
 
-从最新 `main` 建立发布分支，并合入 `feat_test`。
+从最新 `origin/feat_test` 建立发布分支。发布分支保留已经过测试的改动，并使用生产环境的连接地址。
 
 ```sh
 git fetch origin
-git switch -c release/loopads-plugins origin/main
-git merge --no-ff --no-commit origin/feat_test
+git switch -c release/loopads-plugins origin/feat_test
 ```
 
 1. 将 [Codex MCP 配置](plugins/loopads/.mcp.json)、[WorkBuddy MCP 配置](workbuddy/loopads/mcp.json) 和 [WorkBuddy OAuth 配置](workbuddy/loopads/connector-meta.json) 的三个地址都设为 `https://loopads.octer.cn/mcp`。
