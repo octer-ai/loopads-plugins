@@ -9,26 +9,28 @@
 | 平台 | 安装方式 |
 | --- | --- |
 | Codex CLI | 从 GitHub 安装 LoopAds 插件，包含 MCP 配置和 Skills |
-| WorkBuddy 连接器 | 从 WorkBuddy 连接器列表或试装入口安装 LoopAds，包含 MCP 配置和 Skills |
+| WorkBuddy 连接器 | 从 WorkBuddy 连接器列表安装 LoopAds，包含 MCP 配置和 Skills |
 | WorkBuddy 自定义 MCP | 在桌面端添加 LoopAds MCP 地址，加载 MCP 工具 |
 
-以下步骤以测试环境为例。开始前，确认你能登录对应环境的 LoopAds，并有至少一家可访问的 Amazon 店铺。首次连接时在浏览器完成 OAuth 授权。
+以下步骤以正式版为例。开始前，确认你能登录 LoopAds，并有至少一家可访问的 Amazon 店铺。首次连接时在浏览器完成 OAuth 授权。使用测试版时，按各安装方式下的备注替换配置。
 
 ## Codex CLI
 
 ### 安装
 
 1. 在运行 Codex 的机器上安装或更新 CLI，用 `codex --version` 确认命令可用。以下插件和远程登录参数已用 Codex CLI `0.172.0` 核对。 [Codex 安装指南](https://learn.chatgpt.com/docs/quickstart)
-2. 从 GitHub 添加测试版 marketplace，再安装 LoopAds 插件。
+2. 从 GitHub 的 `main` 分支添加 marketplace，再安装 LoopAds 插件。
 
    ```sh
-   codex plugin marketplace add octer-ai/loopads-plugins --ref feat_test
+   codex plugin marketplace add octer-ai/loopads-plugins --ref main
    codex plugin add loopads@loopads-plugins
    ```
 
+   **测试版。** 把 `--ref main` 改为 `--ref feat_test`，并在 `test-loopads.octer.ai` 登录授权。插件名称和其余命令相同。
+
 ### 授权
 
-**本机终端。** Codex 和浏览器在同一台机器上时，运行下列命令。在打开的测试站登录，核对 LoopAds 账号和企业，点击授权，等待终端提示完成。
+**本机终端。** Codex 和浏览器在同一台机器上时，运行下列命令。正式版用 `loopads.octer.cn` 登录。核对 LoopAds 账号和企业，点击授权，等待终端提示完成。
 
 ```sh
 codex mcp login loopads
@@ -65,7 +67,7 @@ codex plugin remove loopads@loopads-plugins
 codex plugin marketplace remove loopads-plugins
 ```
 
-同一个 Codex 配置只安装一个 LoopAds 环境。从测试切换到生产时，先按上面的步骤卸载，再用安装命令把 `--ref feat_test` 改为 `--ref main`，并在生产站授权。
+同一个 Codex 配置只安装一个 LoopAds 环境。切换版本时，先按上面的步骤卸载，再用目标分支重新安装并授权。正式版用 `main`，测试版用 `feat_test`。
 
 ## WorkBuddy
 
@@ -75,13 +77,15 @@ codex plugin marketplace remove loopads-plugins
 
 **从连接器列表或试装入口安装**
 
-1. 在 WorkBuddy 的「连接器」中搜索 **LoopAds**。找到后按卡片提示安装或连接。如果你收到的是试装入口，按该入口安装对应环境的版本。
-2. 点击「连接」，在浏览器登录对应的 LoopAds，核对账号、企业和站点域名后授权。浏览器询问是否打开 WorkBuddy 时，选择打开。
+1. 在 WorkBuddy 的「连接器」中搜索 **LoopAds**，按卡片提示安装或连接。
+2. 点击「连接」，在浏览器登录 `loopads.octer.cn`，核对账号和企业后授权。浏览器询问是否打开 WorkBuddy 时，选择打开。
 3. 回到 WorkBuddy，确认 LoopAds 已连接。[WorkBuddy 连接器使用指南](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector)
 
-**在桌面端手动添加测试 MCP**
+**测试版。** 从测试连接器的试装入口安装，并在 `test-loopads.octer.ai` 登录授权。也可以用下面的方式手动添加测试 MCP 地址。
 
-如果连接器列表中找不到 LoopAds，可以直接添加测试站，查验 OAuth 和工具调用。
+**在桌面端手动添加 MCP**
+
+如果连接器列表中找不到 LoopAds，可以直接添加 MCP 地址。
 
 1. 打开「连接器 → 自定义连接器」，进入 MCP 管理（**MCP Server Management**）。点击「添加 MCP」或 **Add MCP**，打开 JSON 配置编辑器。
 2. 把下方的 `loopads` 项加入现有的 `mcpServers`。如果现有配置是空的，可以粘贴整段。保存时保留其他 MCP 条目。
@@ -91,14 +95,16 @@ codex plugin marketplace remove loopads-plugins
      "mcpServers": {
        "loopads": {
          "type": "streamableHttp",
-         "url": "https://test-loopads.octer.ai/mcp",
+         "url": "https://loopads.octer.cn/mcp",
          "timeout": 30000
        }
      }
    }
    ```
 
-3. 返回 MCP 列表，确认 `loopads` 的开关已启用。如果显示「需要授权」或 **Needs authentication**，点击 **Connect**，在浏览器登录 LoopAds 测试站并授权。返回 WorkBuddy 后，展开 `loopads` 确认工具已加载。
+3. 返回 MCP 列表，确认 `loopads` 的开关已启用。如果显示「需要授权」或 **Needs authentication**，点击 **Connect**，在浏览器登录 `loopads.octer.cn` 并授权。返回 WorkBuddy 后，展开 `loopads` 确认工具已加载。
+
+**测试版。** 把 JSON 里的 `url` 换成 `https://test-loopads.octer.ai/mcp`，保存后在测试站登录授权。
 
 ### 使用
 
@@ -132,8 +138,8 @@ codex plugin marketplace remove loopads-plugins
 ## 授权与常见问题
 
 - **授权到期或想撤销。** 在相同环境的 LoopAds 打开「设置 → 已连接的应用」，找到 Codex 或 WorkBuddy，点击「断开」。每个连接单独管理。普通授权固定有效 30 天，期间客户端可以后台刷新短期访问令牌。到期后在客户端重新连接，并在 LoopAds 网页重新授权。
-- **GitHub 拉取失败。** 先运行 `git ls-remote https://github.com/octer-ai/loopads-plugins.git refs/heads/feat_test`，确认能读取测试分支。如果 GitHub 提示仓库不可见或权限不足，检查运行 Codex 的机器上用于 Git 的账号。
-- **升级后仍提示填 API Key。** 检查是否安装了 `feat_test` 的 OAuth 版本，或者是否还启用了旧的同名 MCP 配置。确认使用测试站地址，然后重新连接。
+- **GitHub 拉取失败。** 先运行 `git ls-remote https://github.com/octer-ai/loopads-plugins.git refs/heads/main`，确认能读取正式版分支。检查测试版时，把 `refs/heads/main` 换成 `refs/heads/feat_test`。如果 GitHub 提示权限不足，检查运行 Codex 的机器上用于 Git 的账号。
+- **升级后仍提示填 API Key。** 检查是否还启用了旧的同名 MCP 配置。确认插件或连接器使用目标版本对应的 MCP 地址，然后重新连接并完成 OAuth 授权。
 - **授权后看不到预期的店铺。** 核对授权页上的 LoopAds 域名、企业和账号，再确认该账号拥有目标店铺的权限。切换账号后新开会话重新查询。
 
 <details>
@@ -141,12 +147,16 @@ codex plugin marketplace remove loopads-plugins
 
 ### 构建与校验
 
+在正式版工作树中执行：
+
 ```sh
-python3 scripts/check_endpoints.py feat_test
-python3 scripts/package.py --environment test
+python3 scripts/check_endpoints.py main
+python3 scripts/package.py --environment production
 ```
 
-分别构建和验证测试、生产版本。生产工作树用 `check_endpoints.py main` 校验，构建时用 `--environment production`。ZIP 默认输出到 `dist/`。Codex 用户从 GitHub 安装。WorkBuddy ZIP 通过开放平台提交，审核通过并发布后才出现在对应的分发入口。更新连接器包时递增版本，并保持两个平台的 manifest 版本一致。[WorkBuddy 连接器发布规范](https://open.workbuddy.cn/docs/connector)
+构建测试包时，在测试版工作树中将校验参数 `main` 换成 `feat_test`，打包参数 `--environment production` 换成 `--environment test`。
+
+ZIP 默认输出到 `dist/`。Codex 用户从 GitHub 安装。WorkBuddy ZIP 通过开放平台提交，审核通过并发布后才出现在对应的分发入口。更新连接器包时递增版本，并保持两个平台的 manifest 版本一致。[WorkBuddy 连接器发布规范](https://open.workbuddy.cn/docs/connector)
 
 ### 从测试发布到生产
 
