@@ -4,51 +4,35 @@
 
 **[Codex CLI](#codex-cli) · [WorkBuddy](#workbuddy) · [使用示例](#使用示例) · [授权与常见问题](#授权与常见问题)**
 
-## 支持哪些平台
+## 选择接入方式
 
-| 平台 | 安装方式 |
-| --- | --- |
-| Codex CLI | 从 GitHub 安装 LoopAds 插件，包含 MCP 配置和 Skills |
-| WorkBuddy 连接器 | 从 WorkBuddy 连接器列表安装 LoopAds，包含 MCP 配置和 Skills |
-| WorkBuddy 自定义 MCP | 在桌面端添加 LoopAds MCP 地址，加载 MCP 工具 |
+| 客户端 | 接入方式 | 安装内容 |
+| --- | --- | --- |
+| Codex CLI | [从 GitHub 安装插件](#从-github-安装-codex-插件) | MCP 工具和 LoopAds Skills |
+| Codex CLI | [直接添加 MCP](#在-codex-直接添加-mcp) | MCP 工具 |
+| WorkBuddy | [安装 LoopAds 连接器](#安装-workbuddy-连接器) | MCP 工具和 LoopAds Skills |
+| WorkBuddy | [直接添加 MCP](#在-workbuddy-直接添加-mcp) | MCP 工具 |
 
-以下步骤以正式版为例。开始前，确认你能登录 LoopAds，并有至少一家可访问的 Amazon 店铺。首次连接时在浏览器完成 OAuth 授权。使用测试版时，按各安装方式下的备注替换配置。
+每个客户端选一种方式即可。以下步骤默认使用正式版，测试版的替换方式写在各方案下。首次连接时，在浏览器登录对应的 LoopAds 站点并完成 OAuth 授权。
 
 ## Codex CLI
 
-### 安装
+在运行 Codex 的机器上用 `codex --version` 确认 CLI 可用。安装和升级 CLI 可参考 [Codex 安装指南](https://learn.chatgpt.com/docs/quickstart)。
 
-1. 在运行 Codex 的机器上安装或更新 CLI，用 `codex --version` 确认命令可用。以下插件和远程登录参数已用 Codex CLI `0.172.0` 核对。 [Codex 安装指南](https://learn.chatgpt.com/docs/quickstart)
-2. 从 GitHub 的 `main` 分支添加 marketplace，再安装 LoopAds 插件。
+### 从 GitHub 安装 Codex 插件
 
-   ```sh
-   codex plugin marketplace add octer-ai/loopads-plugins --ref main
-   codex plugin add loopads@loopads-plugins
-   ```
-
-   **测试版。** 把 `--ref main` 改为 `--ref feat_test`，并在 `test-loopads.octer.ai` 登录授权。插件名称和其余命令相同。
-
-### 授权
-
-**本机终端。** Codex 和浏览器在同一台机器上时，运行下列命令。正式版用 `loopads.octer.cn` 登录。核对 LoopAds 账号和企业，点击授权，等待终端提示完成。
+**安装。** 添加 GitHub 的 `main` 分支作为 marketplace，再安装 LoopAds。
 
 ```sh
-codex mcp login loopads
+codex plugin marketplace add octer-ai/loopads-plugins --ref main
+codex plugin add loopads@loopads-plugins
 ```
 
-**EC2 或其他远程终端。** 运行下面的命令，保持远程终端运行，在自己电脑的浏览器打开终端打印的授权链接。授权后，把地址栏里完整的回调 URL 粘贴回发起登录的远程终端。即使浏览器显示无法连接 `127.0.0.1`，也可以复制地址栏里的 URL。回调 URL 只交给该终端。 [Codex MCP 登录说明](https://learn.chatgpt.com/docs/extend/mcp)
+**测试版。** 把 `--ref main` 换成 `--ref feat_test`，在 `test-loopads.octer.ai` 登录授权。
 
-```sh
-codex mcp login loopads --no-browser
-```
+**授权与使用。** 安装后按 [Codex 授权与首次查询](#codex-授权与首次查询)操作。本机和 EC2 均使用插件提供的 `loopads` 连接。
 
-### 使用
-
-运行 `codex` 开始新会话，输入 `/mcp` 检查是否已加载 LoopAds。发送「用 LoopAds 列出我有权限访问的 Amazon 店铺，显示店铺名称和站点」。看到预期的店铺后，可以继续发[使用示例](#使用示例)。
-
-### 升级
-
-退出当前 Codex 会话，在同一台机器运行以下命令，再新开会话。第一条刷新已配置的 GitHub 分支，第二条从刷新后的 marketplace 安装插件，最后一条查看安装版本。 [Codex 插件命令](https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-plugin)
+**升级。** 退出当前 Codex 会话，刷新已配置的 GitHub 分支并更新插件，再开始新会话。 [Codex 插件命令](https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-plugin)
 
 ```sh
 codex plugin marketplace upgrade loopads-plugins
@@ -56,10 +40,7 @@ codex plugin add loopads@loopads-plugins
 codex plugin list --marketplace loopads-plugins
 ```
 
-### 切换账号与卸载
-
-- **切换账号**时，先运行 `codex mcp logout loopads`，在浏览器登录另一个 LoopAds 账号，然后按上面的方式重新授权。新会话里列一次店铺，核对账号范围。
-- **卸载插件**时，依次清除本机 OAuth 凭据、插件和 GitHub marketplace。要立即撤销服务器上的授权，同时在 LoopAds [断开该连接](#授权与常见问题)。
+**卸载。** 先退出 LoopAds 授权，再移除插件和 marketplace。切换正式版和测试版时，卸载后按目标分支重新安装和授权。
 
 ```sh
 codex mcp logout loopads
@@ -67,59 +48,95 @@ codex plugin remove loopads@loopads-plugins
 codex plugin marketplace remove loopads-plugins
 ```
 
-同一个 Codex 配置只安装一个 LoopAds 环境。切换版本时，先按上面的步骤卸载，再用目标分支重新安装并授权。正式版用 `main`，测试版用 `feat_test`。
+### 在 Codex 直接添加 MCP
+
+**本机添加。** 运行以下命令。若 Codex 自动打开浏览器，直接完成网页授权。
+
+```sh
+codex mcp add loopads --url https://loopads.octer.cn/mcp
+```
+
+**EC2 或其他远程终端添加。** 在远程机器的 `~/.codex/config.toml` 里加入下面的配置，然后按下节的远程方式授权。如果该文件中已有 `[mcp_servers.loopads]`，编辑现有条目。
+
+```toml
+[mcp_servers.loopads]
+url = "https://loopads.octer.cn/mcp"
+```
+
+**测试版。** 把上面命令或配置里的地址换成 `https://test-loopads.octer.ai/mcp`，在测试站授权。
+
+**授权与使用。** 按 [Codex 授权与首次查询](#codex-授权与首次查询)操作。如果已完成浏览器授权，直接开始首次查询。
+
+**升级。** MCP 服务由 LoopAds 更新。开一个新会话即可使用当前地址提供的工具。切换环境时，先清除旧连接，再用目标地址添加并授权。
+
+**卸载。** 退出 OAuth 并删除本机的 `loopads` MCP 配置。
+
+```sh
+codex mcp logout loopads
+codex mcp remove loopads
+```
+
+### Codex 授权与首次查询
+
+**本机授权。** 如果还没打开授权页，运行下面的命令。在浏览器登录 LoopAds，核对账号和企业，点击授权。正式站是 `loopads.octer.cn`。
+
+```sh
+codex mcp login loopads
+```
+
+**EC2 或其他远程终端授权。** 在远程机器运行下面的命令，在本机浏览器打开终端打印的链接。授权后把地址栏里的完整回调 URL 粘贴回发起登录的远程终端。即使浏览器提示无法连接 `127.0.0.1`，也可以复制地址栏。回调 URL 只交给该终端。 [Codex MCP 登录说明](https://learn.chatgpt.com/docs/extend/mcp)
+
+```sh
+codex mcp login loopads --no-browser
+```
+
+**首次查询。** 运行 `codex` 建立新会话，输入 `/mcp` 查看 LoopAds，再发送「用 LoopAds 列出我有权限访问的 Amazon 店铺，显示店铺名称和站点」。
+
+切换账号时，先运行 `codex mcp logout loopads`，在浏览器换成目标 LoopAds 账号，再重新授权。要在 LoopAds 侧撤销授权，参见[授权与常见问题](#授权与常见问题)。
 
 ## WorkBuddy
 
-### 安装与授权
+### 安装 WorkBuddy 连接器
 
-使用下面任意一种方式连接 LoopAds。
+**安装。** 在 WorkBuddy 的「连接器」中搜索 **LoopAds**，按卡片提示安装。连接器由 WorkBuddy 分发。 [WorkBuddy 连接器使用指南](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector)
 
-**从连接器列表或试装入口安装**
+**测试版。** 从测试连接器的试装入口安装，在 `test-loopads.octer.ai` 登录授权。
 
-1. 在 WorkBuddy 的「连接器」中搜索 **LoopAds**，按卡片提示安装或连接。
-2. 点击「连接」，在浏览器登录 `loopads.octer.cn`，核对账号和企业后授权。浏览器询问是否打开 WorkBuddy 时，选择打开。
-3. 回到 WorkBuddy，确认 LoopAds 已连接。[WorkBuddy 连接器使用指南](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector)
+**授权。** 点击「连接」，在浏览器登录 `loopads.octer.cn`，核对账号和企业后授权。浏览器询问是否打开 WorkBuddy 时选择打开，再检查 LoopAds 已连接。
 
-**测试版。** 从测试连接器的试装入口安装，并在 `test-loopads.octer.ai` 登录授权。也可以用下面的方式手动添加测试 MCP 地址。
+**使用。** 新建对话，发送「用 LoopAds 列出我有权限访问的 Amazon 店铺，显示店铺名称和站点」。
 
-**在桌面端手动添加 MCP**
+**升级。** 在 LoopAds 连接器卡片上按更新提示操作。试装版从原试装入口获取新版。升级后新建对话，再查询一次店铺。
 
-如果连接器列表中找不到 LoopAds，可以直接添加 MCP 地址。
+**卸载。** 打开 LoopAds 卡片并解绑。移除安装项时，可以在 WorkBuddy 对话里发送「卸载名为 LoopAds 的连接器」，按提示完成。 [WorkBuddy 连接器管理](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector)
 
-1. 打开「连接器 → 自定义连接器」，进入 MCP 管理（**MCP Server Management**）。点击「添加 MCP」或 **Add MCP**，打开 JSON 配置编辑器。
-2. 把下方的 `loopads` 项加入现有的 `mcpServers`。如果现有配置是空的，可以粘贴整段。保存时保留其他 MCP 条目。
+### 在 WorkBuddy 直接添加 MCP
 
-   ```json
-   {
-     "mcpServers": {
-       "loopads": {
-         "type": "streamableHttp",
-         "url": "https://loopads.octer.cn/mcp",
-         "timeout": 30000
-       }
-     }
-   }
-   ```
+**添加。** 打开「连接器 → 自定义连接器」，进入 MCP 管理（**MCP Server Management**）。点击「添加 MCP」或 **Add MCP**，打开 JSON 配置编辑器。把下方的 `loopads` 项加入现有的 `mcpServers`。如果当前配置为空，可以粘贴整段。保存时保留其他 MCP 条目。
 
-3. 返回 MCP 列表，确认 `loopads` 的开关已启用。如果显示「需要授权」或 **Needs authentication**，点击 **Connect**，在浏览器登录 `loopads.octer.cn` 并授权。返回 WorkBuddy 后，展开 `loopads` 确认工具已加载。
+```json
+{
+  "mcpServers": {
+    "loopads": {
+      "type": "streamableHttp",
+      "url": "https://loopads.octer.cn/mcp",
+      "timeout": 30000
+    }
+  }
+}
+```
 
-**测试版。** 把 JSON 里的 `url` 换成 `https://test-loopads.octer.ai/mcp`，保存后在测试站登录授权。
+**测试版。** 把 JSON 里的 `url` 换成 `https://test-loopads.octer.ai/mcp`，保存后在测试站授权。
 
-### 使用
+**授权。** 返回 MCP 列表，启用 `loopads`。看到「需要授权」或 **Needs authentication** 时，点击 **Connect**，在浏览器登录 `loopads.octer.cn` 并授权。回到 WorkBuddy 后，展开 `loopads` 检查工具已加载。
 
-新建一个对话，发送「用 LoopAds 列出我有权限访问的 Amazon 店铺，显示店铺名称和站点」。看到预期的店铺后，可以继续发[使用示例](#使用示例)。
+**使用。** 新建对话，发送「用 LoopAds 列出我有权限访问的 Amazon 店铺，显示店铺名称和站点」。
 
-### 升级
+**升级。** MCP 工具由 LoopAds 服务端更新。开启新对话即可使用当前地址提供的工具。切换环境时，断开旧连接，在 JSON 编辑器里修改 `loopads` 的 `url`，保存并重新授权。
 
-- **连接器版本**通过原安装渠道更新。连接器卡片有更新入口时按提示升级，试装用户从原试装渠道获取新版。更新后新开一个对话，查询一次店铺。
-- **自定义 MCP**调用当前地址上的服务。LoopAds 服务更新后，新开对话即可验证。切换环境时，在 MCP 配置编辑器中修改 `loopads` 的 `url`，保存并对新环境重新授权。
+**卸载。** 到 MCP 管理删除 `loopads`。也可以在 JSON 编辑器中删除 `mcpServers.loopads` 并保存。要在 LoopAds 侧撤销授权，参见[授权与常见问题](#授权与常见问题)。
 
-### 切换账号与卸载
-
-- **切换账号**时，在 LoopAds [断开旧授权](#授权与常见问题)，回到 WorkBuddy 重新连接，在浏览器选择另一个 LoopAds 账号。
-- **通过连接器安装**时，在 WorkBuddy 打开 LoopAds 卡片并解绑。要移除已安装项，可以发送「卸载名为 LoopAds 的连接器」并按 WorkBuddy 提示操作。[WorkBuddy 连接器管理](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector)
-- **手动添加 MCP**时，在 MCP 管理中删除 `loopads`，也可以在 JSON 编辑器里仅删除 `mcpServers.loopads` 并保存。要立即撤销服务器上的授权，同时在 LoopAds [断开该连接](#授权与常见问题)。
+两种 WorkBuddy 接入方式都可以切换账号。在 LoopAds 的「设置 → 已连接的应用」断开旧授权，回到 WorkBuddy 重新连接，在浏览器选择目标 LoopAds 账号。
 
 ## 使用示例
 
@@ -138,16 +155,16 @@ codex plugin marketplace remove loopads-plugins
 ## 授权与常见问题
 
 - **授权到期或想撤销。** 在相同环境的 LoopAds 打开「设置 → 已连接的应用」，找到 Codex 或 WorkBuddy，点击「断开」。每个连接单独管理。普通授权固定有效 30 天，期间客户端可以后台刷新短期访问令牌。到期后在客户端重新连接，并在 LoopAds 网页重新授权。
-- **GitHub 拉取失败。** 先运行 `git ls-remote https://github.com/octer-ai/loopads-plugins.git refs/heads/main`，确认能读取正式版分支。检查测试版时，把 `refs/heads/main` 换成 `refs/heads/feat_test`。如果 GitHub 提示权限不足，检查运行 Codex 的机器上用于 Git 的账号。
-- **升级后仍提示填 API Key。** 检查是否还启用了旧的同名 MCP 配置。确认插件或连接器使用目标版本对应的 MCP 地址，然后重新连接并完成 OAuth 授权。
+- **Codex 插件拉取失败。** 先运行 `git ls-remote https://github.com/octer-ai/loopads-plugins.git refs/heads/main`，确认能读取正式版分支。检查测试版时，把 `refs/heads/main` 换成 `refs/heads/feat_test`。如果 GitHub 提示权限不足，检查运行 Codex 的机器上用于 Git 的账号。
+- **升级后仍提示填 API Key。** 检查是否还启用了旧的同名 MCP 配置。确认客户端使用目标版本对应的 MCP 地址，然后重新连接并完成 OAuth 授权。
 - **授权后看不到预期的店铺。** 核对授权页上的 LoopAds 域名、企业和账号，再确认该账号拥有目标店铺的权限。切换账号后新开会话重新查询。
 
 <details>
-<summary>维护者：构建、校验和发布</summary>
+<summary>维护者指南</summary>
 
 ### 构建与校验
 
-在正式版工作树中执行：
+在正式版工作树中校验地址并构建。
 
 ```sh
 python3 scripts/check_endpoints.py main
