@@ -1,46 +1,40 @@
 # LoopAds
 
-LoopAds 通过 Codex 插件和 WorkBuddy 连接器提供 Amazon 数据及广告工具。两端共用 LoopAds `/mcp` 与同一套 Skills。
+LoopAds 通过 Codex 插件和 WorkBuddy 连接器提供 Amazon 数据及广告工具。两端共用 LoopAds MCP 和同一套 Skills。所有 LoopAds 用户均可连接，工具按账号现有的企业、店铺和商品权限执行。
 
 ## Codex 从 GitHub 安装
 
-准备能读取本仓库的 GitHub Git 凭据、Codex CLI、Node.js 18 或更新版本和 npm。首次连接测试环境，从 GitHub 取代码后运行一次 setup。
-
-```bash
-git clone --depth 1 --branch feat_test https://github.com/octer-ai/loopads-plugins.git
-cd loopads-plugins
-node scripts/setup_codex.mjs
-```
-
-Setup 会安装当前分支的 LoopAds 插件，已有安装时会显示它当前连接的环境。打开显示的链接创建 API Key，回终端粘贴一次。Setup 验证连接后按 MCP 地址将 Key 保存到系统凭据库。之后正常启动 Codex，用 `/mcp` 检查连接。重新运行 setup 可以更换当前环境的 Key。
-
-Linux 使用已解锁的 Secret Service，例如 GNOME Keyring。无可用系统凭据库时，也可以先提供对应环境的 `LOOPADS_API_KEY`，然后用 `LOOPADS_AUTHORIZATION="Bearer $LOOPADS_API_KEY" codex` 启动。手动只安装插件也可以从 GitHub 添加 marketplace。
+用当前 Codex CLI 添加 GitHub marketplace 并安装插件。
 
 ```bash
 codex plugin marketplace add octer-ai/loopads-plugins --ref feat_test
 codex plugin add loopads@loopads-plugins
+codex mcp login loopads
 ```
 
-| GitHub 分支 | MCP 地址 | API Key |
-| --- | --- | --- |
-| `feat_test` | `https://test-loopads.octer.ai/mcp` | 在测试站设置页创建 |
-| `main` | `https://loopads.octer.cn/mcp` | 在正式站设置页创建 |
+生产环境将 `--ref feat_test` 换成 `--ref main`。在浏览器登录对应的 LoopAds，确认账号和企业后授权。进入 Codex，用 `/mcp` 检查连接。
 
-该分支推送了新的 Skills 或插件配置后，执行 `codex plugin marketplace upgrade loopads-plugins`，重启 Codex。更新会刷新当前配置的 Git 分支。切换环境时，先用 `codex plugin remove loopads@loopads-plugins` 和 `codex plugin marketplace remove loopads-plugins` 清除旧来源，然后用新分支安装并切换 API Key。两条分支的插件名称均为 **LoopAds**。
+Codex 在 EC2 或其他远程终端运行时，使用 `codex mcp login loopads --no-browser`。在本机浏览器打开终端给出的链接，完成授权，再将浏览器地址栏的完整回调 URL 粘贴回原终端。回调地址只粘贴到发起登录的终端。
+
+EC2 没有可用系统凭据库时，可在该机器的 Codex 用户配置 `config.toml` 中设置 `mcp_oauth_credentials_store = "file"`，再登录或退出 MCP。该选项由 Codex 管理 OAuth 凭据的存储。 [Codex 配置参考](https://learn.chatgpt.com/docs/config-file/config-reference)
+
+
+| GitHub 分支 | MCP 地址 |
+| --- | --- |
+| `feat_test` | `https://test-loopads.octer.ai/mcp` |
+| `main` | `https://loopads.octer.cn/mcp` |
+
+同一分支发布更新后，执行 `codex plugin marketplace upgrade loopads-plugins` 并重启 Codex。切换账号时，执行 `codex mcp logout loopads`，再登录并在浏览器选择目标 LoopAds 账号。连连已登录到其他账号时，可用另一个浏览器配置或无痕窗口打开授权链接。切换环境时，先退出 MCP，再用 `codex plugin remove loopads@loopads-plugins` 和 `codex plugin marketplace remove loopads-plugins` 移除旧来源，随后按新分支重新安装并授权。
 
 ## WorkBuddy 安装
 
-在 WorkBuddy 连接器中安装 **LoopAds**，点击「去 LoopAds 创建 API Key」。登录后进入 API Key 页，创建并复制一把 Key，回 WorkBuddy 粘贴并连接。WorkBuddy 保存凭证，之后打开客户端可以继续使用。用「列出我有权限访问的 Amazon 店铺」验证首次连接。更换 Key 时重新打开连接器的凭证表单。
+安装 **LoopAds** 连接器并点击连接。在浏览器登录对应的 LoopAds，检查授权页的账号和企业，点击授权后回到 WorkBuddy。切换账号时先断开连接，再重新连接。测试版本和正式版本使用相应环境的连接器包。 [WorkBuddy 连接器规范](https://open.workbuddy.cn/docs/connector)
 
-WorkBuddy 包通过开放平台提交审核，客户端验证需有可安装的版本。测试和生产包各自打开对应环境的 API Key 页面。可以为两个客户端分别创建 Key，并在 LoopAds 单独撤销。 [WorkBuddy 连接器规范](https://open.workbuddy.cn/docs/connector)
+## 管理授权
 
-## 域名校验
-
-GitHub Actions 在 `main` 和 `feat_test` 的 push 与 PR 上运行 `Validate LoopAds MCP domains`。PR 按目标分支检查两个 MCP 地址、Codex helper 的凭据环境和 WorkBuddy 的 API Key 链接。可在本地运行 `python3 scripts/check_endpoints.py main` 或 `python3 scripts/check_endpoints.py feat_test` 检查当前检出的文件。
+在对应环境的 LoopAds 中打开「设置 → 已连接的应用」，查看和断开各客户端授权。旧版插件用户请先更新插件，再重新连接。修改 SP 广告时仍需在 LoopAds 打开该操作的确认页。
 
 ## 从测试发布到生产
-
-从最新 `main` 创建发布分支，并在该分支合入测试代码。
 
 ```bash
 git fetch origin
@@ -48,10 +42,10 @@ git switch -c release/loopads-plugins origin/main
 git merge --no-ff --no-commit origin/feat_test
 ```
 
-将 Codex 和 WorkBuddy MCP 配置里的 `url` 设为 `https://loopads.octer.cn/mcp`，同步 Codex `http_headers_helper` 的地址参数及 WorkBuddy 表单 `docUrl`。保留合入的其他配置和代码，运行 `python3 scripts/check_endpoints.py main`。提交后推送发布分支，向 `main` 开 PR。CI 通过后使用 **Create a merge commit** 合并，保留 `feat_test` 的合入历史。
+将 `plugins/loopads/.mcp.json`、`workbuddy/loopads/mcp.json` 和 `workbuddy/loopads/connector-meta.json` 中的 MCP 地址设为 `https://loopads.octer.cn/mcp`。运行 `python3 scripts/check_endpoints.py main` 后提交到发布分支并开 PR。CI 按 PR 的目标分支校验地址。使用 **Create a merge commit** 保留测试分支的合入历史。
 
-## 打包与测试
+## 打包与验收
 
-使用 Python 3 运行 `python3 scripts/package.py --environment test`。生成的 Codex ZIP 包含 marketplace 根目录，WorkBuddy ZIP 以连接器文件为根。使用 `--environment production` 生成生产配置。两端的 Skills 以 `plugins/loopads/skills/` 为源。
+运行 `python3 scripts/package.py --environment test` 或 `python3 scripts/package.py --environment production`。Codex 用户从 GitHub 安装。WorkBuddy ZIP 可提交至开放平台。两端的 Skills 以 `plugins/loopads/skills/` 为源。
 
-联调时，在从 GitHub 安装的 Codex 插件和 WorkBuddy 连接器中分别配置测试 Key。确认两端能列出有权访问的店铺，再撤销其中一把 Key，复查另一端仍可读取。
+分别在两个客户端授权测试账号并查询「列出我有权限访问的 Amazon 店铺」。关闭并重启客户端，再执行同一查询。到 LoopAds 撤销其中一条应用授权，确认该客户端需要重新授权且另一客户端仍可使用。登录不同账号重新连接，核对授权页企业和查询结果。使用 EC2 上的 Codex 再验证一次无浏览器登录流程。
