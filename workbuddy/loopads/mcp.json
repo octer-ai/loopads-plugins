@@ -3,7 +3,6 @@
     "loopads": {
       "type": "streamableHttp",
       "url": "https://loopads.octer.cn/mcp",
-      "headers": {"Authorization": "Bearer ${LOOPADS_API_KEY}"},
       "timeout": 30000
     }
   }

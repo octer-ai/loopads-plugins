@@ -7,10 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ENDPOINTS = {
-    "production": "https://loopads.octer.cn/mcp",
-    "test": "https://test-loopads.octer.ai/mcp",
-}
+ENDPOINTS = json.loads((ROOT / "scripts/environments.json").read_text())
 CODEX = ROOT / "plugins/loopads"
 WORKBUDDY = ROOT / "workbuddy/loopads"
 
@@ -23,7 +20,12 @@ def package_files(platform: str, endpoint: str):
         contents = file.read_bytes()
         if file.name in {"mcp.json", ".mcp.json"}:
             configuration = json.loads(contents)
-            configuration["mcpServers"]["loopads"]["url"] = endpoint
+            server = configuration["mcpServers"]["loopads"]
+            server["url"] = endpoint
+            contents = (json.dumps(configuration, ensure_ascii=False, indent=2) + "\n").encode()
+        elif platform == "workbuddy" and file.name == "connector-meta.json":
+            configuration = json.loads(contents)
+            configuration["server_auth"]["data"]["mcp_oauth"]["server_url"] = endpoint
             contents = (json.dumps(configuration, ensure_ascii=False, indent=2) + "\n").encode()
         yield file.relative_to(source).as_posix(), contents
     if platform == "workbuddy":
