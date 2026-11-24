@@ -40,10 +40,9 @@ codex plugin add loopads@loopads-plugins
 codex plugin list --marketplace loopads-plugins
 ```
 
-**卸载。** 先退出 LoopAds 授权，再移除插件和 marketplace。切换正式版和测试版时，卸载后按目标分支重新安装和授权。
+**卸载。** 先按 [Codex 退出授权](#codex-退出授权)清理本机凭据，再移除插件和 marketplace。切换正式版和测试版时，卸载后按目标分支重新安装和授权。
 
 ```sh
-codex mcp logout loopads
 codex plugin remove loopads@loopads-plugins
 codex plugin marketplace remove loopads-plugins
 ```
@@ -69,10 +68,9 @@ url = "https://loopads.octer.cn/mcp"
 
 **升级。** MCP 服务由 LoopAds 更新。开一个新会话即可使用当前地址提供的工具。切换环境时，先清除旧连接，再用目标地址添加并授权。
 
-**卸载。** 退出 OAuth 并删除本机的 `loopads` MCP 配置。
+**卸载。** 先按 [Codex 退出授权](#codex-退出授权)清理本机凭据，再删除 `loopads` MCP 配置。
 
 ```sh
-codex mcp logout loopads
 codex mcp remove loopads
 ```
 
@@ -92,7 +90,23 @@ codex mcp login loopads --no-browser
 
 **首次查询。** 运行 `codex` 建立新会话，输入 `/mcp` 查看 LoopAds，再发送「用 LoopAds 列出我有权限访问的 Amazon 店铺，显示店铺名称和站点」。
 
-切换账号时，先运行 `codex mcp logout loopads`，在浏览器换成目标 LoopAds 账号，再重新授权。要在 LoopAds 侧撤销授权，参见[授权与常见问题](#授权与常见问题)。
+切换账号时，先[退出当前授权](#codex-退出授权)，在浏览器换成目标 LoopAds 账号，再重新授权。
+
+### Codex 退出授权
+
+卸载插件或删除 MCP 配置前，先清理 Codex 保存的 LoopAds 凭据。两种接入方式都使用同一条命令。
+
+```sh
+codex mcp logout loopads
+```
+
+在 EC2 等远程环境遇到 `failed to delete OAuth tokens from keyring` 时，Codex 的默认 `auto` 模式可能在清理 keyring 失败后提前退出，文件中的 OAuth 凭据仍在。此时可用下面的命令继续清理文件中的 LoopAds 凭据。`-c` 只作用于本次命令。 [Codex 0.172.0 退出实现](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/rmcp-client/src/oauth.rs#L689-L714)
+
+```sh
+codex -c 'mcp_oauth_credentials_store="file"' mcp logout loopads
+```
+
+退出后可以继续卸载或切换账号。要在 LoopAds 服务器上撤销授权，打开对应站点的「设置 → 已连接的应用」，找到 Codex 并点击「断开」。
 
 ## WorkBuddy
 
@@ -154,6 +168,7 @@ codex mcp login loopads --no-browser
 
 ## 授权与常见问题
 
+- **Codex 退出时报 keyring 错误。** 参见 [Codex 退出授权](#codex-退出授权)，用文件存储模式重试。
 - **授权到期或想撤销。** 在相同环境的 LoopAds 打开「设置 → 已连接的应用」，找到 Codex 或 WorkBuddy，点击「断开」。每个连接单独管理。普通授权固定有效 30 天，期间客户端可以后台刷新短期访问令牌。到期后在客户端重新连接，并在 LoopAds 网页重新授权。
 - **Codex 插件拉取失败。** 先运行 `git ls-remote https://github.com/octer-ai/loopads-plugins.git refs/heads/main`，确认能读取正式版分支。检查测试版时，把 `refs/heads/main` 换成 `refs/heads/feat_test`。如果 GitHub 提示权限不足，检查运行 Codex 的机器上用于 Git 的账号。
 - **升级后仍提示填 API Key。** 检查是否还启用了旧的同名 MCP 配置。确认客户端使用目标版本对应的 MCP 地址，然后重新连接并完成 OAuth 授权。
