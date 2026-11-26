@@ -1,6 +1,6 @@
 {
   "name": "loopads",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Read Amazon Ads and selling data, research keywords, and manage Sponsored Products through LoopAds.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
